@@ -1,0 +1,137 @@
+openapi: 3.1.1
+info:
+  title: Artist Management API
+  version: 1.0.0
+  description: Simple API made for managing artists in a record label system
+
+servers:
+  - url: http://localhost:8000
+    description: Local Kong gateway server
+
+paths:
+
+  /artists:
+    get:
+      summary: Get all artists
+      description: Returns a list of artists from the system through Kong gateway
+      security:
+        - basicAuth: []
+      parameters:
+        - name: offset
+          in: query
+          description: Starting page number
+          required: false
+          schema:
+            type: integer
+            example: 0
+        - name: limit
+          in: query
+          description: Number of artists to show
+          required: false
+          schema:
+            type: integer
+            example: 10
+      responses:
+        '200':
+          description: Artist list fetched successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArtistList'
+        '401':
+          description: User is not authorized
+        '429':
+          description: Too many requests sent in a short time
+        '500':
+          description: Internal server error
+
+    post:
+      summary: Create a new artist
+      description: Adds a new artist into the record label database through Kong gateway
+      security:
+        - basicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Artist'
+      responses:
+        '201':
+          description: Artist was created successfully
+        '400':
+          description: Invalid artist data given
+        '401':
+          description: User is not authorized
+        '413':
+          description: Request body is too large
+        '429':
+          description: Too many requests sent in a short time
+
+  /artists/{artistName}:
+    get:
+      summary: Get artist using name
+      description: Finds one artist by the artist name through Kong gateway
+      security:
+        - basicAuth: []
+      parameters:
+        - name: artistName
+          in: path
+          required: true
+          description: Name of the artist
+          schema:
+            type: string
+            example: Taylor Swift
+      responses:
+        '200':
+          description: Artist details returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Artist'
+        '404':
+          description: Artist was not found
+        '401':
+          description: User is not authorized
+        '429':
+          description: Too many requests sent in a short time
+
+components:
+
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+
+  schemas:
+
+    Artist:
+      type: object
+      description: Stores artist information
+      properties:
+        name:
+          type: string
+          example: Taylor Swift
+        genre:
+          type: string
+          example: Pop
+        numberOfAlbums:
+          type: integer
+          example: 10
+        username:
+          type: string
+          example: taylor123
+      required:
+        - name
+        - genre
+        - numberOfAlbums
+        - username
+
+    ArtistList:
+      type: object
+      description: List of artist records
+      properties:
+        artists:
+          type: array
+          items:
+            $ref: '#/components/schemas/Artist'

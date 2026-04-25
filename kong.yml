@@ -1,0 +1,26 @@
+_format_version: "3.0"
+
+services:
+  - name: book-info-service
+    url: http://host.docker.internal:8080
+    routes:
+      - name: book-info-route
+        paths:
+          - /books
+          - /getBook
+          - /createBook
+          - /graphql
+          - /
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 20
+          policy: local
+          fault_tolerant: true
+          hide_client_headers: false
+      - name: request-size-limiting
+        config:
+          allowed_payload_size: 1
+          size_unit: megabytes
+          require_content_length: false
